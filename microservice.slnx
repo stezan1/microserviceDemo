@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="microservice.AppHost/microservice.AppHost.csproj" Id="368a350f-3965-48be-a643-6354ecbe90da" />
+  <Project Path="microservice.ServiceDefaults/microservice.ServiceDefaults.csproj" />
+  <Project Path="Services/OrderService/OrderService.csproj" />
+  <Project Path="Services/ProductService/ProductService.csproj" />
+</Solution>
