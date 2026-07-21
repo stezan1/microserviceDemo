@@ -1,6 +1,11 @@
 <Solution>
+  <Project Path="BuildingBlocks/BuildingBlocks.csproj" Id="0a216e7a-458c-4f64-8b83-965964fbb287" />
+  <Project Path="IdentityService/IdentityService.csproj" />
   <Project Path="microservice.AppHost/microservice.AppHost.csproj" Id="368a350f-3965-48be-a643-6354ecbe90da" />
   <Project Path="microservice.ServiceDefaults/microservice.ServiceDefaults.csproj" />
+  <Project Path="Services/ApiGateway/ApiGateway.csproj" />
+  <Project Path="Services/Contracts/Contracts.csproj" Id="c21b3fe2-9317-43a8-82f6-e2baa3bf35a3" />
+  <Project Path="Services/InventoryService/InventoryService.csproj" />
   <Project Path="Services/OrderService/OrderService.csproj" />
   <Project Path="Services/ProductService/ProductService.csproj" />
 </Solution>

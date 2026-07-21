@@ -1,3 +1,5 @@
+using BuildingBlocks.Authentication;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using OrderService.Data;
 using OrderService.Services;
@@ -5,7 +7,7 @@ using OrderService.Services;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
-
+builder.Services.AddMicroShopAuthentication(builder.Configuration);
 // Add services to the container.
 builder.Services.AddScoped<IOrderService, OrderServices>();
 
@@ -17,13 +19,38 @@ builder.Services.AddOpenApi(options =>
 });
 
 builder.Services.AddDbContext<OrderDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))
-);
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("OrderDb"),
+     sqlOptions =>
+     {
+         sqlOptions.EnableRetryOnFailure(
+             maxRetryCount: 5,
+             maxRetryDelay: TimeSpan.FromSeconds(10),
+             errorNumbersToAdd: null);
+     });
 
+});
 builder.Services.AddHttpClient<ProductClient>(
     client =>
     {
         client.BaseAddress = new Uri("https+http://productservice");
+    }
+);
+
+builder.Services.AddMassTransit(x =>
+    {
+        x.AddEntityFrameworkOutbox<OrderDbContext>(o =>
+        {
+            o.UseSqlServer();
+            o.UseBusOutbox();
+        });
+
+        x.UsingRabbitMq((context, cfg) =>
+        {
+            cfg.Host(builder.Configuration.GetConnectionString("messaging"));
+
+            cfg.ConfigureEndpoints(context);
+        });
     }
 );
 var app = builder.Build();

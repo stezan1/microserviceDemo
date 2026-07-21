@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MassTransit;
+using Microsoft.EntityFrameworkCore;
 using OrderService.Models;
 
 namespace OrderService.Data
@@ -9,5 +10,12 @@ namespace OrderService.Data
         {
         }
         public DbSet<Order> Orders => Set<Order>();
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.AddInboxStateEntity();
+            modelBuilder.AddOutboxMessageEntity();
+            modelBuilder.AddOutboxStateEntity();
+
+        }
     }
 }

@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Contracts.Events;
+using MassTransit;
+using Microsoft.EntityFrameworkCore;
 using ProductService.Data;
 using ProductService.Models;
 
@@ -7,10 +9,11 @@ namespace ProductService.Services
     public class ProductServices : IProductService
     {
         private readonly ProductDbContext _context;
-
-        public ProductServices(ProductDbContext context)
+        private readonly IPublishEndpoint _publishEndpoint;
+        public ProductServices(ProductDbContext context, IPublishEndpoint publishEndpoint)
         {
             _context = context;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task<List<Product>> GetAllAsync()
@@ -27,6 +30,15 @@ namespace ProductService.Services
         {
             _context.Products.Add(product);
             await _context.SaveChangesAsync();
+
+            await _publishEndpoint.Publish(new 
+            ProductCreatedEvent(
+                product.Id,
+                product.Name,
+                product.Price,
+                product.StockQuantity)
+            );
+
 
             return product;
         }

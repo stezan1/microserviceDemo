@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ProductService.Data;
 using ProductService.Models;
 using ProductService.Services;
@@ -31,6 +32,7 @@ public class ProductsController : ControllerBase
         return Ok(product);
     }
 
+    [Authorize(Roles = "Admin")]
     [HttpPost]
     public async Task<IActionResult> Create(Product product)
     {
@@ -38,6 +40,7 @@ public class ProductsController : ControllerBase
 
         return CreatedAtAction(nameof(Get), new { id = created.Id }, created);
     }
+
     [HttpPost("{id}/reduce-stock")]
     public async Task<IActionResult> ReduceStock([FromRoute] int id, [FromQuery] int quantity)
     {
@@ -57,7 +60,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost("{id}/restore-stock")]
-    public async Task<IActionResult> RestoreStock(int id, [FromQuery] int quantity)
+    public async Task<IActionResult> RestoreStock([FromRoute] int id, [FromQuery] int quantity)
     {
         var result = await _productService
             .RestoreStockAsync(id, quantity);

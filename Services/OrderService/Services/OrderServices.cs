@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Contracts.Events;
+using MassTransit;
+using Microsoft.EntityFrameworkCore;
 using OrderService.Data;
 using OrderService.Dtos;
 using OrderService.Models;
@@ -9,11 +11,13 @@ namespace OrderService.Services
     {
         private readonly OrderDbContext _context;
         private readonly ProductClient _productClient;
+        private readonly IPublishEndpoint _publishEndpoint;
 
-        public OrderServices(OrderDbContext context, ProductClient productClient)
+        public OrderServices(OrderDbContext context, ProductClient productClient, IPublishEndpoint publishEndpoint)
         {
             _context = context;
             _productClient = productClient;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task<List<Order>> GetAllAsync()
@@ -35,28 +39,29 @@ namespace OrderService.Services
                 if (product == null)
                     return null;
 
-
-                var stockUpdated = await _productClient
-                    .ReduceStockAsync(
-                        request.ProductId,
-                        request.Quantity);
-
-                if (!stockUpdated)
-                    return null;
-
                 var order = new Order
                 {
                     ProductId = product.Id,
                     Quantity = request.Quantity,
                     TotalPrice = product.Price * request.Quantity
                 };
+
                 _context.Orders.Add(order);
+
+               
+                await _publishEndpoint.Publish(
+                    new OrderCreatedEvent(
+                        order.Id,
+                        order.ProductId,
+                        order.Quantity)
+                    );
+
                 await _context.SaveChangesAsync();
+
                 return order;
             }
             catch
             {
-                await _productClient.RestoreStockAsync(request.ProductId, request.Quantity);
                 throw;
             }
         }

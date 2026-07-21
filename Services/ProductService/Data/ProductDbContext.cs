@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using MassTransit;
+using Microsoft.EntityFrameworkCore;
 using ProductService.Models;
 
 namespace ProductService.Data
@@ -9,5 +10,12 @@ namespace ProductService.Data
         {
         }
         public DbSet<Product> Products { get; set; }
+        protected override void OnModelCreating(
+        ModelBuilder modelBuilder)
+        {
+            modelBuilder.AddOutboxMessageEntity();
+            modelBuilder.AddOutboxStateEntity();
+            modelBuilder.AddInboxStateEntity();
+        }
     }
 }
