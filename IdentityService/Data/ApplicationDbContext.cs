@@ -1,6 +1,7 @@
 ﻿using IdentityService.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
 
 namespace IdentityService.Data
 {
@@ -8,6 +9,8 @@ namespace IdentityService.Data
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options)
         {
+
         }
+        public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     }
 }

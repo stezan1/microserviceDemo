@@ -1,6 +1,7 @@
 ﻿using Contracts.Events;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using ProductService.Data;
 using ProductService.Models;
 
@@ -10,10 +11,12 @@ namespace ProductService.Services
     {
         private readonly ProductDbContext _context;
         private readonly IPublishEndpoint _publishEndpoint;
-        public ProductServices(ProductDbContext context, IPublishEndpoint publishEndpoint)
+        private readonly ILogger<ProductServices> _logger;
+        public ProductServices(ProductDbContext context, IPublishEndpoint publishEndpoint, ILogger<ProductServices> logger)
         {
             _context = context;
             _publishEndpoint = publishEndpoint;
+            _logger = logger;
         }
 
         public async Task<List<Product>> GetAllAsync()
@@ -31,6 +34,8 @@ namespace ProductService.Services
             _context.Products.Add(product);
             await _context.SaveChangesAsync();
 
+            _logger.LogInformation("Publishing ProductCreatedEvent for ProductId {ProductId}", product.Id);
+
             await _publishEndpoint.Publish(new 
             ProductCreatedEvent(
                 product.Id,
@@ -39,6 +44,11 @@ namespace ProductService.Services
                 product.StockQuantity)
             );
 
+            //here we are using SaveChangesAsync() twice because we are using int as id and the id is genreated after first SaveChangesAsync()
+            //then our outbox publishes the event with the generated id and again SaveChangesAsync() for saving the event.
+            await _context.SaveChangesAsync();
+
+            _logger.LogInformation("ProductCreatedEvent persisted to outbox for ProductId {ProductId}", product.Id);
 
             return product;
         }

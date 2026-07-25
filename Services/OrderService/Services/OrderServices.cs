@@ -10,13 +10,11 @@ namespace OrderService.Services
     public class OrderServices : IOrderService
     {
         private readonly OrderDbContext _context;
-        private readonly ProductClient _productClient;
         private readonly IPublishEndpoint _publishEndpoint;
 
-        public OrderServices(OrderDbContext context, ProductClient productClient, IPublishEndpoint publishEndpoint)
+        public OrderServices(OrderDbContext context, IPublishEndpoint publishEndpoint)
         {
             _context = context;
-            _productClient = productClient;
             _publishEndpoint = publishEndpoint;
         }
 
@@ -34,7 +32,9 @@ namespace OrderService.Services
         {
             try
             {
-                var product = await _productClient.GetProductByIdAsync(request.ProductId);
+                //var product = await _productClient.GetProductByIdAsync(request.ProductId);
+
+                var product = await _context.ProductSnapshots.FirstOrDefaultAsync(x => x.ProductId == request.ProductId);
 
                 if (product == null)
                     return null;
@@ -48,7 +48,7 @@ namespace OrderService.Services
 
                 _context.Orders.Add(order);
 
-               
+
                 await _publishEndpoint.Publish(
                     new OrderCreatedEvent(
                         order.Id,
@@ -64,6 +64,11 @@ namespace OrderService.Services
             {
                 throw;
             }
+        }
+
+        public async Task<ProductSnapshot?> GetProductSnapshotByIdAsync(int productId)
+        {
+            return await _context.ProductSnapshots.FirstOrDefaultAsync(x => x.ProductId == productId);
         }
     }
 }

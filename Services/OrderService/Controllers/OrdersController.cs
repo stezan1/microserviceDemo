@@ -13,11 +13,9 @@ namespace OrderService.Controllers
     public class OrdersController : ControllerBase
     {
         private readonly IOrderService _orderService;
-        private readonly ProductClient _productClient;
-        public OrdersController(IOrderService orderService, ProductClient productClient)
+        public OrdersController(IOrderService orderService)
         {
             _orderService = orderService;
-            _productClient = productClient;
         }
         [HttpGet]
         public async Task<IActionResult> Get()
@@ -46,7 +44,7 @@ namespace OrderService.Controllers
         [HttpGet("product")]
         public async Task<IActionResult> GetProductById(int id)
         {
-            var product = await _productClient.GetProductByIdAsync(id);
+            var product = await _orderService.GetProductSnapshotByIdAsync(id);
 
             return Ok(product);
         }

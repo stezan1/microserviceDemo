@@ -8,5 +8,6 @@ namespace OrderService.Services
         Task<List<Order>> GetAllAsync();
         Task<Order?> GetByIdAsync(int id);
         Task<Order> CreateOrderAsync(CreateOrderRequest request);
+        Task<ProductSnapshot?> GetProductSnapshotByIdAsync(int productId);
     }
 }

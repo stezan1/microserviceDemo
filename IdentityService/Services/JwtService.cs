@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace IdentityService.Services
@@ -53,5 +54,22 @@ namespace IdentityService.Services
             );
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
+
+        public RefreshToken CreateRefreshToken(ApplicationUser user)
+        {
+            return new RefreshToken
+            {
+                Token = Convert.ToBase64String(
+                    RandomNumberGenerator.GetBytes(64)),
+
+                CreatedAt = DateTime.UtcNow,
+
+                ExpiresAt =
+                    DateTime.UtcNow.AddDays(7),
+
+                UserId = user.Id
+            };
+        }
     }
+
 }

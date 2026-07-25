@@ -1,6 +1,7 @@
 using BuildingBlocks.Authentication;
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
+using OrderService.Consumers;
 using OrderService.Data;
 using OrderService.Services;
 
@@ -30,15 +31,11 @@ builder.Services.AddDbContext<OrderDbContext>(options =>
      });
 
 });
-builder.Services.AddHttpClient<ProductClient>(
-    client =>
-    {
-        client.BaseAddress = new Uri("https+http://productservice");
-    }
-);
 
 builder.Services.AddMassTransit(x =>
     {
+        x.AddConsumer<ProductCreatedConsumer>();
+
         x.AddEntityFrameworkOutbox<OrderDbContext>(o =>
         {
             o.UseSqlServer();
@@ -54,6 +51,12 @@ builder.Services.AddMassTransit(x =>
     }
 );
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<OrderDbContext>();
+    db.Database.Migrate();
+}
 
 app.MapDefaultEndpoints();
 
